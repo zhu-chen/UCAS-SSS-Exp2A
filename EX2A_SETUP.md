@@ -3,9 +3,10 @@
 按《实验 2 讲解 2026》中 2A 的要求配置：
 
 - 复现课堂讲授的 4~5 种 ROP：`ret2text`、`ret2shellcode`、`ret2syscall`、`ret2libc1/2/3`；
-- 从 CTF-wiki 中/高级 ROP 中任选题目：已准备候选题目及其源码/二进制；
+- 从 CTF-wiki 中级 ROP 中选择 hitcon-level5（ret2csu）并完成复现；高级题未选做；
 - 提供 pwntools、checksec、gdb + pwndbg、ROPgadget、ropper、LibcSearcher、one_gadget 等工具；
-- 提供 32 位 glibc 2.23 运行环境，用于 `ret2libc3` 的版本匹配。
+- 提供 32 位 glibc 2.23 运行环境，用于 `ret2libc3` 的版本匹配；
+- 提供 64 位 glibc 2.23 运行环境，用于 hitcon-level5。
 
 ## 1. 目录结构
 
@@ -27,18 +28,13 @@
     │   │   ├── ret2libc1/
     │   │   ├── ret2libc2/
     │   │   └── ret2libc3/      # 含 libc-2.23.so 和 glibc 2.23 补丁副本
-    │   ├── medium/
-    │   │   ├── hitcon-level5/  # ret2csu 候选（推荐）
-    │   │   └── hctf2016-brop/  # BROP 候选
-    │   └── advanced/
-    │       ├── srop-smallest/  # SROP 候选（推荐）
-    │       └── ret2dlresolve-pwn200/  # ret2dlresolve 候选
+    │   └── medium/
+    │       └── hitcon-level5/  # ret2csu 中级题
     └── tools/
         ├── env.sh              # 激活环境、设置工具 PATH
         ├── verify_env.sh       # 环境自检
         ├── build_libc223_copy.sh
         ├── build_libc223_amd64_copy.sh
-        ├── brop_server.py      # hctf2016-brop 的本地 fork server
         ├── bin/
         │   ├── gdb             # 加载本地 pwndbg 的 gdb 包装器
         │   ├── one_gadget
@@ -140,18 +136,13 @@ binsh = base + next(libc.search(b"/bin/sh"))
 
 `LibcSearcher` 1.1.5 通过 libc.rip 在线查询，只给一个泄露符号时可能返回多个候选，需要继续用第二个泄露地址约束或手动选择；本地有 libc 文件时直接用 `ELF` 计算即可。
 
-### 3.2 中级 ROP 候选
+### 3.2 中级 ROP 题目
+
+本实验选择的是 hitcon-level5（ret2csu）：
 
 | 题目 | 文件 | 技术点 | 说明 |
 |---|---|---|---|
-| hitcon-level5 | `challenges/medium/hitcon-level5/level5` | ret2csu | 64 位，附源码 `level5.c` 和 libc 2.23；推荐作为中级题 |
-| hctf2016-brop | `challenges/medium/hctf2016-brop/brop` | BROP | 64 位，需反复连接，自带 `libc-2.23.so` |
-
-`hctf2016-brop` 需要类似 `socat ... fork` 的服务端。环境里没有 socat，提供了 Python 版 fork server：
-
-```bash
-python EX2A/tools/brop_server.py    # 监听 127.0.0.1:9999
-```
+| hitcon-level5 | `challenges/medium/hitcon-level5/level5` | ret2csu | 64 位，附源码 `level5.c` 和 libc 2.23 |
 
 `hitcon-level5` 本地复现建议使用 `level5_glibc223`（已通过 patchelf 绑定 64 位 glibc 2.23），配合同目录 `libc-2.23.so` 计算偏移，避免系统 libc 版本不同带来的偏差：
 
@@ -162,17 +153,9 @@ python exp.py
 
 该副本由 `tools/build_libc223_amd64_copy.sh` 生成，原题 `level5` 未被修改。
 
-### 3.3 高级 ROP 候选
+CTF-wiki 中级 ROP 说明：
 
-| 题目 | 文件 | 技术点 | 说明 |
-|---|---|---|---|
-| srop-smallest | `challenges/advanced/srop-smallest/smallest` | SROP | 64 位静态链接、无 libc；推荐作为高级题 |
-| ret2dlresolve-pwn200 | `challenges/advanced/ret2dlresolve-pwn200/` | ret2dlresolve | 2015-XDCTF-pwn200，含 32/64 位、no-relro/partial-relro 多个版本及源码 |
-
-中高级题的 CTF-wiki 说明：
-
-- 中级：<https://ctf-wiki.org/pwn/linux/user-mode/stackoverflow/x86/medium-rop/>
-- 高级：<https://ctf-wiki.org/pwn/linux/user-mode/stackoverflow/x86/advanced-rop/advanced-rop/>
+- <https://ctf-wiki.org/pwn/linux/user-mode/stackoverflow/x86/medium-rop/>
 
 ## 4. 常用命令
 
@@ -215,7 +198,7 @@ p = process("./challenge", stdin=PIPE, stdout=PIPE, stderr=PIPE)
 
 - **Python 包**：`pyproject.toml` 中配置了清华 PyPI 镜像 `https://pypi.tuna.tsinghua.edu.cn/simple` 为默认 index，`uv lock` / `uv sync` 会优先使用。
 - **Ruby gem**：`one_gadget` 从清华 RubyGems 镜像 `https://mirrors.tuna.tsinghua.edu.cn/rubygems/` 安装。
-- **题目文件**：来自 CTF-wiki 官方仓库 <https://github.com/ctf-wiki/ctf-challenges>（基础题、hitcon-level5、hctf2016-brop、smallest、2015-XDCTF-pwn200）。
+- **题目文件**：来自 CTF-wiki 官方仓库 <https://github.com/ctf-wiki/ctf-challenges>（基础题、hitcon-level5）。
 - **ret2shellcode RWE 版本**：来自 <https://github.com/LittleNewton/base-rop>，其 README 说明了对 ctf-challenges 原版 bss 权限的修正。
 - **pwndbg**：来自 <https://github.com/pwndbg/pwndbg>，锁定 tag `2024.08.29`（新版要求 Python 3.11+，本机 gdb 内置 Python 3.10）。
 - **glibc 2.23**：Ubuntu 16.04 的旧版 2.23-0ubuntu7 已不在国内镜像保留，因此从 Launchpad 获取 `libc6_2.23-0ubuntu7_i386.deb`，解包后与题目自带 libc 的 Build ID 核对一致。

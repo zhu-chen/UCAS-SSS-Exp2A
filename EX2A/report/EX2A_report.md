@@ -1360,15 +1360,13 @@ CTF-wiki 的官方 writeup 中提到，作者当时使用 `system` 失败（可�
    <https://ctf-wiki.org/pwn/linux/user-mode/stackoverflow/x86/basic-rop/>
 2. CTF-wiki：中级 ROP  
    <https://ctf-wiki.org/pwn/linux/user-mode/stackoverflow/x86/medium-rop/>
-3. CTF-wiki：高级 ROP  
-   <https://ctf-wiki.org/pwn/linux/user-mode/stackoverflow/x86/advanced-rop/advanced-rop/>
-4. CTF-wiki 题目仓库  
+3. CTF-wiki 题目仓库  
    <https://github.com/ctf-wiki/ctf-challenges>
-5. pwntools 官方文档  
+4. pwntools 官方文档  
    <https://docs.pwntools.com/>
-6. System V AMD64 ABI  
+5. System V AMD64 ABI  
    <https://refspecs.linuxfoundation.org/elf/x86-64-abi-0.99.pdf>
-7. 课程讲义：《实验 2 讲解 2026》
+6. 课程讲义：《实验 2 讲解 2026》
 
 ---
 
