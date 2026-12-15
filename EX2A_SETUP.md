@@ -37,6 +37,7 @@
         ├── env.sh              # 激活环境、设置工具 PATH
         ├── verify_env.sh       # 环境自检
         ├── build_libc223_copy.sh
+        ├── build_libc223_amd64_copy.sh
         ├── brop_server.py      # hctf2016-brop 的本地 fork server
         ├── bin/
         │   ├── gdb             # 加载本地 pwndbg 的 gdb 包装器
@@ -44,6 +45,7 @@
         │   └── run223          # 用 glibc 2.23 loader 运行 32 位程序
         ├── gdbinit             # 本地 gdb 配置，不修改 ~/.gdbinit
         ├── libc-2.23/          # ld-2.23.so + libc-2.23.so（Ubuntu 2.23-0ubuntu7）
+        ├── libc-2.23-amd64/    # 64 位 ld-2.23.so + libc-2.23.so
         ├── pwndbg/             # pwndbg 2024.08.29（兼容 Python 3.10）
         └── gems/               # one_gadget 2.1.1（Ruby gem）
 ```
@@ -95,6 +97,7 @@ source EX2A/tools/env.sh
 | pwndbg | 2024.08.29（`EX2A/tools/pwndbg`） | gdb 插件，兼容本机 Python 3.10 |
 | one_gadget | 2.1.1（`EX2A/tools/gems`） | 查找 one-gadget |
 | glibc 2.23 | `EX2A/tools/libc-2.23` | 32 位 `ld-2.23.so` + `libc-2.23.so` |
+| glibc 2.23 (amd64) | `EX2A/tools/libc-2.23-amd64` | 64 位 `ld-2.23.so` + `libc-2.23.so`，用于 `hitcon-level5` |
 
 ## 3. 题目文件说明
 
@@ -149,6 +152,15 @@ binsh = base + next(libc.search(b"/bin/sh"))
 ```bash
 python EX2A/tools/brop_server.py    # 监听 127.0.0.1:9999
 ```
+
+`hitcon-level5` 本地复现建议使用 `level5_glibc223`（已通过 patchelf 绑定 64 位 glibc 2.23），配合同目录 `libc-2.23.so` 计算偏移，避免系统 libc 版本不同带来的偏差：
+
+```bash
+cd EX2A/challenges/medium/hitcon-level5
+python exp.py
+```
+
+该副本由 `tools/build_libc223_amd64_copy.sh` 生成，原题 `level5` 未被修改。
 
 ### 3.3 高级 ROP 候选
 
@@ -215,5 +227,6 @@ p = process("./challenge", stdin=PIPE, stdout=PIPE, stderr=PIPE)
 cd /home/zc/2026-SSS
 uv sync
 bash EX2A/tools/build_libc223_copy.sh
+bash EX2A/tools/build_libc223_amd64_copy.sh
 bash EX2A/tools/verify_env.sh
 ```
