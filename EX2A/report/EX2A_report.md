@@ -4,12 +4,11 @@
 
 | 项目 | 内容 |
 |---|---|
-| 姓名 |  |
-| 学号 |  |
+| 姓名 | 朱辰 |
+| 学号 | 202628015059037 |
 | 日期 | 2026-12-15 |
-| Git 仓库 |  |
+| Git 仓库 | <https://github.com/zhu-chen/UCAS-SSS-Exp2A> |
 
-> 说明：提交前请填写姓名、学号和 Git 仓库链接。本报告完成的内容包括 6 道基础题（ret2text、ret2shellcode、ret2syscall、ret2libc1、ret2libc2、ret2libc3）以及中级题 hitcon-level5（ret2csu）。
 
 ---
 
@@ -1405,6 +1404,6 @@ python exp.py
 
 ## 附录 C：Git 仓库
 
-Git 仓库地址：________________________________
+Git 仓库地址：<https://github.com/zhu-chen/UCAS-SSS-Exp2A>
 
 仓库中按题目分别提交，包含环境配置、基础题 exploit 和中级题 exploit。提交记录可查看每一道题的完成过程。
