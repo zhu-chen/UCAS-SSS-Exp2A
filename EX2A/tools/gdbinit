@@ -1,0 +1,8 @@
+# Local gdb startup for EX2A (does not touch your global ~/.gdbinit)
+set pagination off
+set confirm off
+python
+import os, gdb
+base = os.environ.get("EX2A_TOOLS", "/home/zc/2026-SSS/EX2A/tools")
+gdb.execute("source " + os.path.join(base, "pwndbg", "gdbinit.py"))
+end

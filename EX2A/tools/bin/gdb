@@ -1,0 +1,15 @@
+#!/bin/sh
+# Launches system gdb with the local pwndbg checkout (2024.08.29, Python 3.10-compatible).
+# Does not read ~/.gdbinit.
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
+export XDG_CACHE_HOME="$ROOT/.cache"
+export EX2A_TOOLS="$ROOT/EX2A/tools"
+export PWNDBG_VENV_PATH="$ROOT/.venv"
+export PATH="$ROOT/.venv/bin:$ROOT/EX2A/tools/bin:$PATH"
+mkdir -p "$XDG_CACHE_HOME/pwndbg"
+# Avoid pwndbg trying to run `poetry install` on every start when the venv is
+# recreated by `uv sync`.
+if [ -f "$EX2A_TOOLS/pwndbg/poetry.lock" ] && [ ! -f "$ROOT/.venv/poetry.lock.hash" ]; then
+    sha256sum "$EX2A_TOOLS/pwndbg/poetry.lock" | awk '{print $1}' > "$ROOT/.venv/poetry.lock.hash"
+fi
+exec /usr/bin/gdb -nx -x "$EX2A_TOOLS/gdbinit" "$@"

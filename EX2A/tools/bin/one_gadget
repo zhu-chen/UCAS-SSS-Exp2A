@@ -1,0 +1,5 @@
+#!/bin/sh
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
+export GEM_HOME="$ROOT/EX2A/tools/gems"
+export GEM_PATH="$GEM_HOME"
+exec "$GEM_HOME/bin/one_gadget" "$@"

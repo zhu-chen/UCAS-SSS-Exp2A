@@ -1,0 +1,4 @@
+#!/bin/sh
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
+DIR="$ROOT/EX2A/tools/libc-2.23"
+exec "$DIR/ld-2.23.so" --library-path "$DIR" "$@"
